@@ -142,6 +142,9 @@ public class KeyguardStatusBarView extends RelativeLayout {
         mStatusIconContainer = findViewById(R.id.statusIcons);
         mUserSwitcherContainer = findViewById(R.id.user_switcher_container);
         mIsPrivacyDotEnabled = mContext.getResources().getBoolean(R.bool.config_enablePrivacyDot);
+        // Negative extra padding moves the contents into the inset padding, like the
+        // PhoneStatusBarView contents; don't clip them there.
+        setClipToPadding(false);
         loadDimens();
     }
 
@@ -214,7 +217,19 @@ public class KeyguardStatusBarView extends RelativeLayout {
         mExtraPaddingStart = startPx;
         mExtraPaddingEnd = endPx;
         updateCarrierLabelMargin();
-        updateSystemIconsLayoutParams();
+        updateStatusIconAreaMargin();
+    }
+
+    /**
+     * Shifts the whole status icon area by the extra end padding. A negative margin on the
+     * system icons container inside the wrap_content icon area would clip its last icon.
+     */
+    private void updateStatusIconAreaMargin() {
+        MarginLayoutParams lp = (MarginLayoutParams) mStatusIconArea.getLayoutParams();
+        if (lp.getMarginEnd() != mExtraPaddingEnd) {
+            lp.setMarginEnd(mExtraPaddingEnd);
+            mStatusIconArea.setLayoutParams(lp);
+        }
     }
 
     public void setUserSwitcherEnabled(boolean enabled) {
@@ -291,7 +306,7 @@ public class KeyguardStatusBarView extends RelativeLayout {
         // Use status_bar_padding_end to replace original
         // system_icons_super_container_avatarless_margin_end to prevent different end alignment
         // between PhoneStatusBarView and KeyguardStatusBarView
-        int baseMarginEnd = mStatusBarPaddingEnd + mExtraPaddingEnd;
+        int baseMarginEnd = mStatusBarPaddingEnd;
         int marginEnd =
                 mKeyguardUserSwitcherEnabled ? mSystemIconsSwitcherHiddenExpandedMargin
                         : baseMarginEnd;
